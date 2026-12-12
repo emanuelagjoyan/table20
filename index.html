@@ -28,7 +28,7 @@
         .admin-badge { display: none; text-align: center; background: rgba(231, 76, 60, 0.9); color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; width: fit-content; margin: 0 auto 15px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(3px); padding: 15px; }
-        .modal-content { background: #1e272e; padding: 24px 28px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align: center; width: 100%; max-width: 500px; border: 1px solid #34495e; }
+        .modal-content { background: #1e272e; padding: 24px 28px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align: center; width: 100%; max-width: 500px; border: 1px solid #34495e; max-height: 90vh; overflow-y: auto; }
         .password-input { background: #2c3e50; border: 1px solid #34495e; color: #fff; padding: 10px 14px; font-size: 16px; border-radius: 6px; text-align: center; outline: none; letter-spacing: 2px; width: 100%; max-width: 240px; }
         .password-input:focus { border-color: #e67e22; }
         .password-hint { color: #95a5a6; font-size: 12px; margin-top: 10px; }
@@ -186,9 +186,9 @@
         .stage-title { text-align: center; color: #f8c471; font-size: 20px; margin: 30px auto 18px auto; border-bottom: 2px solid #f8c471; padding-bottom: 6px; text-transform: uppercase; max-width: 1150px; }
 
         /* --- ՊԱՏՈՒՀԱՆՆԵՐԻ ՆԵՐՔԻՆ ԷԼԵՄԵՆՏՆԵՐ --- */
-        .members-list-view { list-style: none; padding: 0; margin: 15px 0; text-align: left; max-height: 280px; overflow-y: auto; }
+        .members-list-view { list-style: none; padding: 0; margin: 15px 0; text-align: left; max-height: 300px; overflow-y: auto; }
         .members-list-view li { background: #2c3e50; color: #ecf0f1; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; border-left: 4px solid #f1c40f; }
-        .modal-textarea { width: 100%; height: 130px; background: #2c3e50; border: 1px solid #34495e; color: #fff; padding: 10px; border-radius: 6px; resize: none; outline: none; font-family: inherit; font-size: 14px; margin-top: 8px; }
+        .modal-textarea { width: 100%; height: 150px; background: #2c3e50; border: 1px solid #34495e; color: #fff; padding: 10px; border-radius: 6px; resize: vertical; outline: none; font-family: inherit; font-size: 14px; margin-top: 8px; }
         .modal-textarea:focus { border-color: #e67e22; }
         .modal-input-title { width: 100%; background: #2c3e50; border: 1px solid #e67e22; color: #f1c40f; padding: 10px; border-radius: 6px; font-size: 16px; font-weight: bold; text-align: center; outline: none; margin-bottom: 10px; }
 
@@ -222,8 +222,11 @@
             <div id="tm-admin-edit" style="display: none; text-align: left;">
                 <label style="color: #bdc3c7; font-size: 12px;">Թիմի անվանումը՝</label>
                 <input type="text" id="tm-edit-name" class="modal-input-title" placeholder="Թիմի անունը">
-                <label style="color: #bdc3c7; font-size: 12px;">Մասնակիցների անունները (յուրաքանչյուրը նոր տողից կամ ստորակետով)՝</label>
-                <textarea id="tm-edit-members" class="modal-textarea" placeholder="Օրինակ՝&#10;Արամ Պետրոսյան&#10;Անի Սարգսյան&#10;Դավիթ Հակոբյան"></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="color: #bdc3c7; font-size: 12px;">Մասնակիցների անունները (առանց քանակի սահմանափակման)՝</label>
+                    <span id="tm-edit-count" style="color: #f1c40f; font-size: 12px; font-weight: bold;">0 մասնակից</span>
+                </div>
+                <textarea id="tm-edit-members" class="modal-textarea" oninput="updateLiveMemberCount('tm-edit-members', 'tm-edit-count')" placeholder="Օրինակ՝&#10;Արամ Պետրոսյան&#10;Անի Սարգսյան&#10;Դավիթ Հակոբյան&#10;Մարիամ Գրիգորյան"></textarea>
             </div>
 
             <div id="tm-public-view">
@@ -321,8 +324,11 @@
         <div id="admin-add-team-box" class="admin-panel-box">
             <h3>➕ Ավելացնել Նոր Մասնակից Թիմ</h3>
             <div class="admin-form-row" style="flex-direction: column;">
-                <input type="text" id="new-team-name" class="admin-input" style="width: 100%; max-width: 420px; font-weight: bold;" placeholder="Թիմի անվանումը">
-                <textarea id="new-team-members" class="admin-input" style="width: 100%; max-width: 420px; height: 80px; resize: vertical;" placeholder="Մասնակիցների անունները (յուրաքանչյուրը նոր տողից կամ ստորակետով)"></textarea>
+                <input type="text" id="new-team-name" class="admin-input" style="width: 100%; max-width: 440px; font-weight: bold;" placeholder="Թիմի անվանումը">
+                <div style="width: 100%; max-width: 440px; text-align: right; font-size: 12px; font-weight: bold; color: #1e3c72; margin-bottom: -6px;">
+                    Գրված է՝ <span id="new-team-count">0</span> մասնակից (կարող եք ավելացնել 3-ից ավել)
+                </div>
+                <textarea id="new-team-members" class="admin-input" oninput="updateLiveMemberCount('new-team-members', 'new-team-count', true)" style="width: 100%; max-width: 440px; height: 110px; resize: vertical;" placeholder="Մասնակիցների անունները (յուրաքանչյուրը նոր տողից կամ ստորակետով)՝&#10;1. Անուն Ազգանուն&#10;2. Անուն Ազգանուն&#10;3. Անուն Ազգանուն&#10;4. Անուն Ազգանուն..."></textarea>
                 <button class="add-btn" onclick="addNewTeam()">+ Ավելացնել Թիմը</button>
             </div>
         </div>
@@ -529,10 +535,18 @@
 
         // ================= ԹԻՄԵՐԻ ԿԱՌԱՎԱՐՈՒՄ =================
         function parseMembersInput(rawText) {
-            return rawText
+            return String(rawText || '')
                 .split(/[\n,]+/)
                 .map(s => s.trim())
                 .filter(s => s.length > 0);
+        }
+
+        function updateLiveMemberCount(textareaId, counterId, numberOnly = false) {
+            const count = parseMembersInput(document.getElementById(textareaId).value).length;
+            const el = document.getElementById(counterId);
+            if (el) {
+                el.textContent = numberOnly ? count : `${count} մասնակից`;
+            }
         }
 
         function addNewTeam() {
@@ -545,15 +559,18 @@
                 return;
             }
 
+            const membersList = parseMembersInput(membersInp.value);
+
             teams.push({
                 id: Date.now(),
                 name: name,
-                members: parseMembersInput(membersInp.value),
+                members: membersList,
                 p: 0, r1: 0, r2: 0, r3: 0, gamePts: 0, pts: 0
             });
 
             nameInp.value = '';
             membersInp.value = '';
+            updateLiveMemberCount('new-team-members', 'new-team-count', true);
             refreshAllUI();
         }
 
@@ -617,6 +634,7 @@
 
                 document.getElementById('tm-edit-name').value = team.name || '';
                 document.getElementById('tm-edit-members').value = (team.members || []).join('\n');
+                updateLiveMemberCount('tm-edit-members', 'tm-edit-count');
             } else {
                 document.getElementById('tm-admin-edit').style.display = 'none';
                 document.getElementById('tm-public-view').style.display = 'block';
